@@ -1,4 +1,3 @@
-# This program reads one case and writes the answer.
 import json, os, re
 
 def words(s):
@@ -30,7 +29,7 @@ S, P, EL = {}, {}, set()
 pins = 0
 for e in evs:
     a = e.get('attributes') or {}
-    s, p = set(), []
+    s, p = set(), set()
     if a:
         s = {w for w in words(a['canonical_name']) if len(w) > 2}
         for al in a['aliases']:
@@ -38,7 +37,7 @@ for e in evs:
             if len(ws) == 1 and len(ws[0]) > 1:
                 s.add(ws[0])
             if len(ws) > 1:
-                p.append(ws)
+                p.add(tuple(ws))
         if e['owner'] == user and a['pinned']:
             if a['scope'][0] == 'user:universal' or a['scope'][0] in rs:
                 pins += 1
@@ -52,7 +51,7 @@ if mb is None or pins < mb:
             t = (e.get('attributes') or {}).get('superseded_by')
             if t in S:
                 S[t] |= S[e['id']]
-                P[t] += P[e['id']]
+                P[t] |= P[e['id']]
     scored = []
     for e in evs:
         if e['id'] not in EL:
